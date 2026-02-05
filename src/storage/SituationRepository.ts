@@ -2,7 +2,6 @@ import { Firestore } from 'firebase-admin/firestore';
 import { Situation, SituationStatus, UpdateSituationDTO } from '../models/Situation';
 import { BaseFirestoreRepository, IRepository, QueryResult, QueryOptions } from './BaseRepository';
 import { getEventPublisher } from '../events/EventPublisher';
-import { getEventPublisher } from '../events/EventPublisher';
 
 /**
  * Situation-specific query options

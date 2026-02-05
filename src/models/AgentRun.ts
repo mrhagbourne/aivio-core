@@ -17,8 +17,10 @@ export enum AgentRunStatus {
 export const AgentRunSchema = z.object({
   id: z.string().uuid(),
   tenantId: z.string().uuid(),
+  situationId: z.string(),
   agentName: z.string(),
   inputRefs: z.array(z.string()),
+  inputJson: z.record(z.unknown()).optional().default({}),
   startedAt: z.string().datetime(),
   completedAt: z.string().datetime().nullable(),
   status: z.nativeEnum(AgentRunStatus),
@@ -45,11 +47,17 @@ export interface AgentRun {
   /** Tenant isolation */
   tenantId: string;
   
+  /** Situation this agent run is associated with */
+  situationId: string;
+  
   /** Name/type of agent that ran (e.g., "classifier", "extractor", "matcher") */
   agentName: string;
   
   /** Input references (observation IDs, decision IDs, etc.) */
   inputRefs: string[];
+  
+  /** Structured input data for the agent */
+  inputJson: Record<string, unknown>;
   
   /** When did the agent start? (ISO-8601) */
   startedAt: string;
@@ -75,9 +83,10 @@ export interface AgentRun {
  */
 export interface CreateAgentRunDTO {
   tenantId: string;
+  situationId: string;
   agentName: string;
   inputRefs: string[];
-  outputJson?: Record<string, unknown>;
+  inputJson?: Record<string, unknown>;
   trace?: Record<string, unknown>;
 }
 

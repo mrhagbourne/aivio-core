@@ -192,7 +192,11 @@ router.post(
 router.get('/:uid', authenticate, async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const authReq = req as AuthenticatedRequest;
-    const { uid } = req.params;
+    const uid = req.params['uid'];
+    if (!uid) {
+      res.status(400).json({ error: 'User ID is required' });
+      return;
+    }
 
     const auth = getAuth();
     const userRecord = await auth.getUser(uid);
@@ -278,7 +282,11 @@ router.patch(
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const authReq = req as AuthenticatedRequest;
-      const { uid } = req.params;
+      const uid = req.params['uid'];
+      if (!uid) {
+        res.status(400).json({ error: 'User ID is required' });
+        return;
+      }
       const { displayName, roles, disabled } = req.body;
 
       const auth = getAuth();
@@ -365,7 +373,11 @@ router.delete(
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const authReq = req as AuthenticatedRequest;
-      const { uid } = req.params;
+      const uid = req.params['uid'];
+      if (!uid) {
+        res.status(400).json({ error: 'User ID is required' });
+        return;
+      }
 
       const auth = getAuth();
       const userRecord = await auth.getUser(uid);

@@ -49,9 +49,11 @@ router.post(
       
       const agentRun = await getRepo().create(authReq.user.tenantId, {
         tenantId: authReq.user.tenantId,
+        situationId: data.situationId,
         agentName: data.agentName,
         inputRefs: data.inputRefs || [],
-        outputJson: data.outputJson || {},
+        inputJson: data.inputJson || {},
+        outputJson: {},
         trace: data.trace || {},
         status: AgentRunStatus.PENDING,
         startedAt: new Date().toISOString(),

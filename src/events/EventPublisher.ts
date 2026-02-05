@@ -13,12 +13,14 @@ import { AivioEvent, EventType } from './EventTypes';
  * Events are published with attributes for filtering (eventType, tenantId)
  */
 export class EventPublisher {
-  private pubsub: PubSub;
-  private topic: Topic;
+  private pubsub!: PubSub | null;
+  private topic!: Topic | null;
   private enabled: boolean;
 
   constructor() {
     this.enabled = process.env['PUBSUB_ENABLED'] === 'true';
+    this.pubsub = null;
+    this.topic = null;
     
     if (this.enabled) {
       const projectId = process.env['FIREBASE_PROJECT_ID'];
@@ -59,7 +61,7 @@ export class EventPublisher {
       const messageData = Buffer.from(JSON.stringify(event));
       
       // Add attributes for Pub/Sub filtering/routing
-      const attributes = {
+      const attributes: Record<string, string> = {
         eventType: event.eventType,
         tenantId: event.tenantId,
         eventId: event.eventId,
@@ -68,6 +70,10 @@ export class EventPublisher {
 
       if (event.correlationId) {
         attributes['correlationId'] = event.correlationId;
+      }
+
+      if (!this.topic) {
+        throw new Error('Topic not initialized');
       }
 
       const messageId = await this.topic.publishMessage({

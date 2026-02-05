@@ -20,13 +20,15 @@ export type EventHandler = (event: AivioEvent) => Promise<void> | void;
  * subscribe to the same Pub/Sub topic with filters.
  */
 export class EventConsumer {
-  private pubsub: PubSub;
-  private subscription: Subscription | null = null;
+  private pubsub!: PubSub | null;
+  private subscription!: Subscription | null;
   private handlers: Map<EventType, EventHandler[]> = new Map();
   private enabled: boolean;
 
   constructor() {
     this.enabled = process.env['PUBSUB_ENABLED'] === 'true';
+    this.pubsub = null;
+    this.subscription = null;
 
     if (this.enabled) {
       const projectId = process.env['FIREBASE_PROJECT_ID'];
@@ -65,6 +67,10 @@ export class EventConsumer {
     if (!this.enabled) {
       logger.info('Event consumer not started (disabled)');
       return;
+    }
+
+    if (!this.pubsub) {
+      throw new Error('PubSub not initialized');
     }
 
     this.subscription = this.pubsub.subscription(subscriptionName);

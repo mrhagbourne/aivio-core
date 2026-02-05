@@ -31,7 +31,8 @@ export enum UserRole {
  * User context extracted from Firebase token
  */
 export interface UserContext {
-  userId: string;
+  uid: string;          // Firebase user ID
+  userId: string;       // Alias for uid (for compatibility)
   tenantId: string;
   roles: UserRole[];
   email?: string;

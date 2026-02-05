@@ -42,6 +42,7 @@ export class AgentRunRepository extends BaseFirestoreRepository<AgentRun> implem
       startedAt: now,
       completedAt: null,
       status: AgentRunStatus.PENDING,
+      inputJson: data.inputJson || {},
       outputJson: data.outputJson || {},
       errors: data.errors || [],
       trace: data.trace || {},
@@ -75,12 +76,14 @@ export class AgentRunRepository extends BaseFirestoreRepository<AgentRun> implem
   async createFromDTO(dto: CreateAgentRunDTO): Promise<AgentRun> {
     const data: Omit<AgentRun, 'id'> = {
       tenantId: dto.tenantId,
+      situationId: dto.situationId,
       agentName: dto.agentName,
       inputRefs: dto.inputRefs,
+      inputJson: dto.inputJson || {},
       startedAt: '', // Will be set in create
       completedAt: null,
       status: AgentRunStatus.PENDING,
-      outputJson: dto.outputJson || {},
+      outputJson: {},
       errors: [],
       trace: dto.trace || {},
     };
@@ -126,7 +129,6 @@ export class AgentRunRepository extends BaseFirestoreRepository<AgentRun> implem
    * Mark agent run as success
    */
   async markSuccess(tenantId: string, id: string, outputJson: Record<string, unknown>): Promise<AgentRun> {
-    const startTime = Date.now();
     const agentRun = await this.update(tenantId, id, {
       status: AgentRunStatus.SUCCESS,
       outputJson,

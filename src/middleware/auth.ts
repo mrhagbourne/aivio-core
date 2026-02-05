@@ -37,7 +37,8 @@ export async function authenticate(
     const customClaims = decodedToken as any;
     
     const userContext: UserContext = {
-      userId: decodedToken.uid,
+      uid: decodedToken.uid,
+      userId: decodedToken.uid, // Alias for compatibility
       tenantId: customClaims.tenantId || '',
       roles: customClaims.roles || [],
       email: decodedToken.email,
